@@ -44,13 +44,26 @@
   </tr>
 </table>
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/cards/01-taste.webp" width="220" alt="Starts with your taste">
+  <img src="docs/cards/02-mood.webp" width="220" alt="Made for your mood">
+  <img src="docs/cards/03-lyrics.webp" width="220" alt="Every word, in time">
+</p>
+<p align="center">
+  <img src="docs/cards/04-color.webp" width="220" alt="Color from every cover">
+  <img src="docs/cards/05-styles.webp" width="220" alt="Same song, five styles">
+  <img src="docs/cards/06-search.webp" width="220" alt="Search anything">
+</p>
+
 ## Features
 
 - Free music for all users, no ads
 - Background playback, offline downloads and synced lyrics
 - Crossfade, Automix, 15-band EQ and word-by-word lyrics
-- Premium (₹50 lifetime): five extra player UI styles — Glassmorphism, Claymorphism, Neubrutalism, Retro OS and Spatial UI — plus premium icons
-- UPI donation support
+- Lifetime Premium, free for everyone: five extra player UI styles — Glassmorphism, Claymorphism, Neubrutalism, Retro OS and Spatial UI — plus premium icons
+- Optional UPI donation support
 
 ## Download & install
 
