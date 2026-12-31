@@ -11,7 +11,7 @@ Music remains free. The optional ₹50 lifetime purchase changes the main portra
 
 ## Build and release
 
-Use JDK 21, Android platform 37, build tools 36.0.0 and 35.0.0, NDK 27.2.12479018 and CMake 3.22.1. Run `./gradlew :app:assembleDebug -PuniversalOnly=true` for a development APK. Debug builds omit the optional Telegram music-source library unless built separately. The channel invite opens independently.
+Use JDK 21, Android platform 37, build tools 36.0.0 and 35.0.0, NDK 27.2.12479018 and CMake 3.22.1. Run `./gradlew -I gradle/android37.gradle :app:assembleDebug -PuniversalOnly=true` for a development APK. Debug builds omit the optional Telegram music-source library unless built separately. The channel invite opens independently.
 
 For distribution, configure the GitHub Actions secrets `OPENTUNE_KEYSTORE_BASE64`, `OPENTUNE_KEYSTORE_PASSWORD`, `OPENTUNE_KEY_ALIAS` and `OPENTUNE_KEY_PASSWORD` with a dedicated TojiTune release keystore. Keep a secure backup for all future updates. Set repository variable `TOJI_CERT_SHA256` to its lowercase 64-character certificate fingerprint without colons. Optionally set `TOJI_UPI` to override the donation address and `TOJI_SERVER` to the verified HTTPS service origin. Never put mailbox credentials or private signing keys in the repository.
 

@@ -1,0 +1,8 @@
+// AGP 8.10 needs the exact Android 37.0 platform identifier.
+allprojects {
+  afterEvaluate { p ->
+    if (p.plugins.hasPlugin("com.android.application") || p.plugins.hasPlugin("com.android.library")) {
+      p.android.compileSdkVersion("android-37.0")
+    }
+  }
+}
