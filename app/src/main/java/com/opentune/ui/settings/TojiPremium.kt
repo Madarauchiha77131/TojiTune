@@ -30,8 +30,23 @@ internal object Premium {
     var offer by mutableStateOf(JSONObject())
     var error by mutableStateOf("")
     var busy by mutableStateOf(false)
-    fun active() = paid
-    fun style() = if (paid) choice else 0
+    var testing by mutableStateOf(false)
+    const val TRIAL_MS = 48L * 60 * 60 * 1000
+    var trialEnd by mutableLongStateOf(0L)
+    var trial by mutableStateOf(false)
+    fun trialValid(end: Long, now: Long) = end > now && end - now in 1L..TRIAL_MS
+    fun active() = paid || trial || (BuildConfig.DEBUG && testing)
+    fun select(c: Context, index: Int) {
+        if (index != 0 && !active()) return
+        choice = index
+        prefs(c).edit().putInt("style", index).apply()
+    }
+    fun verifyOwner(input: String): Boolean {
+        if (!BuildConfig.DEBUG) return false
+        val hash = java.security.MessageDigest.getInstance("SHA-256").digest(input.trim().lowercase().toByteArray())
+        return hash.joinToString("") { "%02x".format(it.toInt() and 255) } == "ffa7ab0e1d4be59f5cf5d2732788563b18b4caa89778d6b1766b17bc4d68bee4"
+    }
+    fun style() = if (active()) choice.coerceIn(0, names.lastIndex) else 0
     fun prefs(c: Context) = c.getSharedPreferences("toji", Context.MODE_PRIVATE)
     suspend fun sync(c: Context, body: JSONObject = JSONObject(), recovery: String? = null): Boolean {
         if (busy || !BuildConfig.TOJI_SERVER.startsWith("https://")) return false
@@ -80,7 +95,23 @@ internal object Premium {
 internal fun SyncPremium() {
     val c = LocalContext.current.applicationContext
     LaunchedEffect(Unit) {
+        Premium.trialEnd = Premium.prefs(c).getLong("trialEnd", 0L)
+    }
+    LaunchedEffect(Premium.trialEnd) {
+        while (true) {
+            val now = System.currentTimeMillis()
+            val left = Premium.trialEnd - now
+            Premium.trial = Premium.trialValid(Premium.trialEnd, now)
+            if (!Premium.trial) break
+            delay(minOf(left, 60000L))
+        }
+        if (Premium.trialEnd != 0L && !Premium.prefs(c).getBoolean("paid", false) && !Premium.prefs(c).getBoolean("ownerTest", false) && AppIcon.selected(c).ordinal in 1..3) {
+            runCatching { selectAppIcon(c, AppIcon.Classic) }
+        }
+    }
+    LaunchedEffect(Unit) {
         Premium.paid = Premium.prefs(c).getBoolean("paid", false)
+        Premium.testing = BuildConfig.DEBUG && Premium.prefs(c).getBoolean("ownerTest", false)
         Premium.choice = Premium.prefs(c).getInt("style", 0)
         if (BuildConfig.TOJI_SERVER.isBlank()) return@LaunchedEffect
         while (!Premium.paid) {
@@ -102,7 +133,7 @@ internal fun TojiSettings() {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("TojiTune Premium", style = MaterialTheme.typography.titleMedium)
         Text("Music stays free and ad-free. Premium adds five player styles and three icons.")
-        if (Premium.active()) {
+        if (Premium.paid) {
             Text("Lifetime access • Player style")
             TextButton(onClick = { showCode = !showCode }) {
                 Text(if (showCode) "Hide recovery code" else "Back up lifetime access")
@@ -125,7 +156,8 @@ internal fun TojiSettings() {
         } else {
             val price = offer.optInt("price", 50)
             Text("₹$price once • Lifetime access")
-            if (!offer.optBoolean("ready")) Text("Checkout unavailable. Donations do not unlock premium.")
+            Text("UPI  •  " + offer.optString("upi", BuildConfig.TOJI_UPI))
+            if (!offer.optBoolean("ready")) Text("Payment verification is offline. Please do not send money until checkout is available.")
             else {
                 Text("Use a nickname. Your nickname and payment reference are stored for verification. Save your recovery code after purchase.")
                 OutlinedTextField(buyer, { buyer = it.take(80) }, label = { Text("Buyer nickname") }, singleLine = true)
@@ -162,46 +194,158 @@ internal fun TojiSettings() {
             }
             if (Premium.error.isNotEmpty()) Text(Premium.error)
         }
-        Text("Based on OpenTune by justshivv and contributors • GPL-3.0")
+
     }
 }
 
 @Composable
-internal fun StyledTransport(playing: Boolean, previous: () -> Unit, toggle: () -> Unit, next: () -> Unit, hasNext: Boolean) {
-    val i = Premium.style()
-    val light = i in 2..4
-    val ink = if (light) Color(0xFF171324) else Color.White
-    val colors = when (i) {
-        1 -> listOf(Color(0x88D4F4FF), Color(0x55223558))
-        2 -> listOf(Color(0xFFE3D6FF), Color(0xFFFFC9E9))
-        3 -> listOf(Color(0xFFFFDF13), Color(0xFFFFDF13))
-        4 -> listOf(Color.LightGray, Color(0xFFAAAAAA))
-        else -> listOf(Color(0xFF373B49), Color(0xFF080910))
-    }
-    val shape = RoundedCornerShape(when(i) { 3,4 -> 2.dp; 5 -> 40.dp; else -> 26.dp })
-    Column(Modifier.fillMaxWidth().padding(horizontal = if (i == 5) 24.dp else 8.dp)
-        .shadow(if (i == 3) 0.dp else 14.dp, shape)
-        .background(Brush.linearGradient(colors), shape)
-        .border(if (i == 3) 4.dp else 1.dp, if (i == 3) Color.Black else Color.White.copy(alpha=.6f), shape)
-        .padding(6.dp)) {
-        if (i == 4) Text("  ▶  TOJITUNE.EXE                         ▣  ×", Modifier.fillMaxWidth().background(Color(0xFF000088)), Color.White, fontSize=11.sp)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-            listOf(previous, toggle, next).forEachIndexed { n, action ->
-                val face = when (i) {
-                    2 -> Color(0xFFFFE4F4)
-                    3 -> if (n == 1) Color.Black else Color.White
-                    4 -> Color.LightGray
-                    5 -> if (n == 1) Color(0xFFB4FFDC) else Color(0xFF252933)
-                    else -> Color.White.copy(alpha=.18f)
+internal fun PremiumGallery(close: () -> Unit) {
+    val context = LocalContext.current
+    var prompt by remember { mutableStateOf(false) }
+    var input by remember { mutableStateOf("") }
+    var invalid by remember { mutableStateOf(false) }
+    val active = Premium.active()
+    val captions = listOf("", "Frosted glass", "Pink and lilac", "Bold yellow", "Desktop window", "Floating bar")
+    androidx.compose.ui.window.Dialog(onDismissRequest = close,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.padding(16.dp).widthIn(max = 480.dp).fillMaxWidth().fillMaxHeight(.9f),
+            shape = RoundedCornerShape(26.dp)) {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Premium styles", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                    TextButton(onClick = close) { Text("Done") }
                 }
-                val tint = when { n == 1 && i == 3 -> Color.White; n == 1 && i == 5 -> Color.Black; else -> ink }
-                IconButton(action, Modifier.size(if (n == 1) 56.dp else 48.dp)
-                    .shadow(if (i == 2 || i == 5) 7.dp else 0.dp, shape)
-                    .background(face, shape).border(if (i == 3) 3.dp else 1.dp, if (i == 3) ink else Color.White.copy(alpha=.4f), shape),
-                    enabled = n != 2 || hasNext) {
-                    Text(listOf("⏮", if (playing) "Ⅱ" else "▶", "⏭")[n], color = tint.copy(alpha=if (n == 2 && !hasNext) .35f else 1f), fontSize=20.sp)
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(when {
+                        Premium.paid -> "Lifetime access"
+                        Premium.testing -> "Owner test active • No payment made"
+                        Premium.trial -> "Free trial • No automatic renewal"
+                        else -> "Locked previews • ₹50 lifetime"
+                    }, color = MaterialTheme.colorScheme.primary)
+                    Text("These styles change the controls in the expanded portrait player. Music stays free.")
+                    TrialOffer()
+                    if (BuildConfig.DEBUG && !Premium.paid) {
+                        if (Premium.testing) {
+                            OutlinedButton(onClick = {
+                                Premium.select(context, 0)
+                                if (!Premium.trial && AppIcon.selected(context).ordinal in 1..3) {
+                                    runCatching { selectAppIcon(context, AppIcon.Classic) }
+                                }
+                                Premium.testing = false
+                                Premium.prefs(context).edit().remove("ownerTest").apply()
+                            }) { Text("End owner test") }
+                        } else if (!prompt) {
+                            OutlinedButton(onClick = { prompt = true }) { Text("Owner test unlock") }
+                        } else {
+                            OutlinedTextField(input, { input = it.trim(); invalid = false },
+                                label = { Text("Private owner code") }, singleLine = true,
+                                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                                isError = invalid, modifier = Modifier.fillMaxWidth())
+                            if (invalid) Text("Invalid owner code", color = MaterialTheme.colorScheme.error)
+                            Button(onClick = {
+                                if (Premium.verifyOwner(input)) {
+                                    Premium.testing = true
+                                    Premium.prefs(context).edit().putBoolean("ownerTest", true).apply()
+                                    Premium.select(context, 2)
+                                    prompt = false
+                                    input = ""
+                                } else invalid = true
+                            }) { Text("Unlock and try pink Claymorphism") }
+                        }
+                    }
+                    if (active) {
+                        TextButton(onClick = { Premium.select(context, 0) }) {
+                            Text(if (Premium.style() == 0) "Original • Selected" else "Use original controls")
+                        }
+                    }
+                    for (index in 1..5) {
+                        val selected = Premium.style() == index
+                        val shape = RoundedCornerShape(20.dp)
+                        Column(Modifier.fillMaxWidth().background(Color.Black, shape)
+                            .border(if (selected) 2.dp else 1.dp, if (selected) Color(0xFF8CFBDA) else Color(0xFF464960), shape)
+                            .clickable(enabled = active) { Premium.select(context, index) }
+                            .padding(vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Box {
+                                StyledTransport(true, {}, {}, {}, true, index, preview = true)
+                                if (active) Box(Modifier.matchParentSize().clickable { Premium.select(context, index) })
+                            }
+                            val status = when { selected -> "Selected"; active -> "Tap to apply"; else -> "Locked" }
+                            Text(captions[index] + "  •  " + status, Modifier.padding(horizontal = 14.dp),
+                                if (selected) Color(0xFF8CFBDA) else Color(0xFFE0E1F0), style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun TrialOffer() {
+    val c = LocalContext.current
+    if (Premium.paid || Premium.testing) return
+    if (Premium.trialEnd == 0L) {
+        Text("48 hours of Premium on this installation. No card, autopay or automatic charge.")
+        Button(onClick = {
+            if (Premium.trialEnd == 0L) {
+                val end = System.currentTimeMillis() + Premium.TRIAL_MS
+                Premium.prefs(c).edit().putLong("trialEnd", end).apply()
+                Premium.trialEnd = end
+                Premium.trial = true
+                Premium.select(c, 2)
+            }
+        }) { Text("Start 2-day free trial") }
+    } else if (Premium.trial) {
+        Text("Trial ends " + java.text.DateFormat.getDateTimeInstance().format(java.util.Date(Premium.trialEnd)))
+    } else Text("Trial ended • Free playback continues")
+}
+
+@Composable
+internal fun PaymentPage(close: () -> Unit) {
+    var gallery by remember { mutableStateOf(false) }
+    if (gallery) PremiumGallery { gallery = false }
+    else androidx.compose.ui.window.Dialog(onDismissRequest = close,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.padding(14.dp).widthIn(max = 480.dp).fillMaxWidth().fillMaxHeight(.88f), shape = RoundedCornerShape(30.dp)) {
+            Column(Modifier.background(com.opentune.ui.components.oceanSurface()).padding(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Subscription", Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
+                    TextButton(onClick = close) { Text("Done") }
+                }
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("₹50  /  Lifetime", style = MaterialTheme.typography.headlineMedium)
+                    Text("One payment. No recurring charges.")
+                    TrialOffer()
+                    OutlinedButton(onClick = { gallery = true }) { Text("Explore all five styles") }
+                    TojiSettings()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun SubscriptionEntry() {
+    var open by remember { mutableStateOf(false) }
+    if (open) PaymentPage { open = false }
+    val rim = RoundedCornerShape(26.dp)
+    Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth()
+        .shadow(6.dp, rim).background(Brush.linearGradient(listOf(Color(0xFF143E55), Color(0xFF183048), Color(0xFF312E52))), rim)
+        .border(1.dp, Brush.linearGradient(listOf(Color(0xAADEF9FF),Color(0x244FAACD),Color(0x779F9BE9))),rim)
+        .clickable { open = true }.padding(16.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        com.opentune.ui.components.Turntable(Modifier.size(46.dp))
+        Column(Modifier.weight(1f)) {
+            Text("Premium subscription", color = Color.White, style = MaterialTheme.typography.titleMedium)
+            Text(when {
+                Premium.paid -> "Lifetime access"
+                Premium.testing -> "Owner test active"
+                Premium.trial -> "Free trial active"
+                Premium.trialEnd != 0L -> "₹50 lifetime"
+                else -> "2 days free  •  ₹50 lifetime"
+            },color = Color(0xFFA9E8FA),style = MaterialTheme.typography.bodyMedium)
+        }
+        Text("›", color = Color.White,fontSize = 28.sp)
     }
 }

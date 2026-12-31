@@ -513,11 +513,7 @@ fun DownloadBadge(state: DownloadState, progress: Float) {
         when (state) {
             DownloadState.DONE -> Icon(ImageVector.vectorResource(AppIcons.DownloadDone), "Downloaded", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
             DownloadState.FAILED -> Icon(ImageVector.vectorResource(AppIcons.ErrorOutline), "Download failed", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error)
-            else -> CircularProgressIndicator(
-                progress = { progress },
-                modifier = Modifier.size(16.dp),
-                strokeWidth = 2.dp,
-            )
+            else -> WaterFill(progress, Modifier.size(28.dp))
         }
     }
 }

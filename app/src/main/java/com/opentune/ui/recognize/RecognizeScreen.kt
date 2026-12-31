@@ -350,7 +350,7 @@ private fun FoundCard(song: Recognized, finding: Boolean, onPlay: () -> Unit, on
  */
 @Composable
 internal fun ListenOrb(listening: Boolean, level: () -> Float, modifier: Modifier, still: Boolean = false, onClick: () -> Unit) {
-    val mark = remember { markPath() }
+    val mark = com.opentune.ui.components.turntableBitmap()
     val (a, b) = songAccents()
     // With motion reduced it holds still: no turning colours, spreading rings or breathing,
     // and its edge doesn't ripple with the sound.
@@ -421,10 +421,8 @@ internal fun ListenOrb(listening: Boolean, level: () -> Float, modifier: Modifie
                 end = Offset(c.x - base * cos(angle0), c.y - base * sin(angle0)),
             ),
         )
-        // The mark, white, beating a little with the sound.
-        val markScale = base * 1.5f / MARK_VIEWPORT * (1f + 0.08f * l * o)
-        translate(c.x - MARK_VIEWPORT / 2f * markScale, c.y - MARK_VIEWPORT / 2f * markScale) {
-            scale(markScale, markScale, pivot = Offset.Zero) { drawPath(mark, Color.White) }
-        }
+        val edge = (base * 1.18f * (1f + 0.08f * l * o)).toInt()
+        drawImage(mark, dstOffset = androidx.compose.ui.unit.IntOffset(c.x.toInt()-edge/2, c.y.toInt()-edge/2),
+            dstSize = androidx.compose.ui.unit.IntSize(edge, edge))
     }
 }

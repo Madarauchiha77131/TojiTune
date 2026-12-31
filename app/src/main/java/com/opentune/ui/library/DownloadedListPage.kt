@@ -465,12 +465,9 @@ private fun DownloadStatusLine(counts: DownloadCounts) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.semantics(mergeDescendants = true) {},
     ) {
-        Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(if (counts.active > 0) 36.dp else 18.dp), contentAlignment = Alignment.Center) {
             when {
-                counts.active > 0 -> CircularProgressIndicator(
-                    progress = { progress }, strokeWidth = 2.dp, modifier = Modifier.size(15.dp),
-                    color = colors.onSurface, trackColor = colors.onSurface.copy(alpha = 0.18f),
-                )
+                counts.active > 0 -> com.opentune.ui.components.WaterFill(progress, Modifier.size(36.dp))
                 counts.complete -> Icon(ImageVector.vectorResource(AppIcons.DownloadDone), null, Modifier.size(18.dp), tint = colors.onSurface)
                 counts.failed > 0 -> Icon(ImageVector.vectorResource(AppIcons.ErrorOutline), null, Modifier.size(18.dp), tint = colors.error)
                 else -> Icon(ImageVector.vectorResource(AppIcons.Download), null, Modifier.size(18.dp), tint = colors.onSurfaceVariant)

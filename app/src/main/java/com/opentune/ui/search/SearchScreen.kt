@@ -175,8 +175,8 @@ fun SearchScreen(
         }
     }
     // The sources under the bar, focused from it with the remote: the bar is still in use.
-    var sourcesFocused by remember { mutableStateOf(false) }
-    val searching = explore == null || focused || sourcesFocused || query.isNotEmpty()
+
+    val searching = explore == null || focused || query.isNotEmpty()
 
     // A pasted link, or an @handle: opened as a shared link would be, not searched for. Search
     // finds big channels; a small podcast is reached by its channel's link.
@@ -227,7 +227,7 @@ fun SearchScreen(
                 .onFocusChanged { focused = it.isFocused },
             singleLine = true,
             shape = CircleShape,
-            placeholder = { Text(source.placeholder) },
+            placeholder = { Text("Search") },
             leadingIcon = {
                 SearchLeadingIcon(explore != null && searching, onBack = leave,
                     onSearch = { field.requestFocus(); keyboard?.show() })
@@ -236,7 +236,7 @@ fun SearchScreen(
                 if (query.isNotEmpty()) {
                     IconButton(onClick = { vm.onQueryChange("") }) { Icon(ImageVector.vectorResource(AppIcons.Close), "Clear") }
                 } else if (onRecognize != null) {
-                    IconButton(onClick = { releaseFocus(); onRecognize() }) { Icon(ImageVector.vectorResource(AppIcons.GraphicEq), "Name a song playing nearby") }
+                    IconButton(onClick = { releaseFocus(); onRecognize() }) { com.opentune.ui.components.Turntable(Modifier.size(30.dp), "Name a song playing nearby") }
                 }
             },
             colors = TextFieldDefaults.colors(
@@ -248,17 +248,6 @@ fun SearchScreen(
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { submit(query) }),
         )
-        // Where to look, while the bar is in use.
-        // They stay while focused themselves: moving down to them takes the focus off the bar.
-        androidx.compose.animation.AnimatedVisibility(
-            focused || sourcesFocused,
-            enter = androidx.compose.animation.fadeIn(tween(180)) + androidx.compose.animation.expandVertically(spring(dampingRatio = 1f, stiffness = 600f)),
-            exit = androidx.compose.animation.fadeOut(tween(140)) + androidx.compose.animation.shrinkVertically(spring(dampingRatio = 1f, stiffness = 600f)),
-        ) {
-            SourceBar(source, vm::setSource, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp)
-                .onFocusChanged { sourcesFocused = it.hasFocus })
-        }
-
         link?.let { target ->
             OpenLinkRow(target, query.trim(), onOpen = { submit(query) }, modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp))
         }

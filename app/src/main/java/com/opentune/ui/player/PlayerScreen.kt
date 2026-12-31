@@ -637,7 +637,7 @@ fun PlayerLayout(
     val backdrop = rememberLayerBackdrop()
     val style = state.ui.playerStyle
     val apple = style == PlayerStyle.APPLE_MUSIC
-    val amoled = theme.playerBackground == com.opentune.data.settings.PlayerBackground.AMOLED
+    val amoled = com.opentune.ui.settings.Premium.style() != 0 || theme.playerBackground == com.opentune.data.settings.PlayerBackground.AMOLED
     // A Spotify Canvas is drawn behind the player, in the cover's place, by every background but
     // AMOLED black, which keeps the screen black and so never draws it. Only where it's drawn does
     // the cover step aside for it: under AMOLED the cover stays, the Canvas or not.
@@ -1252,7 +1252,7 @@ fun PlayerLayout(
                 // The backdrop is the layer the player's Liquid Glass bends.
                 Box(Modifier.fillMaxSize().layerBackdrop(backdrop)) {
                     PlayerBackdrop(
-                        theme.playerBackground,
+                        if (amoled) com.opentune.data.settings.PlayerBackground.AMOLED else theme.playerBackground,
                         current.thumbnailUrl,
                         Modifier.fillMaxSize(),
                         animate = !state.ui.reduceAnimation && !state.ui.stillBackdrops,
@@ -2227,7 +2227,9 @@ fun PlayerLayout(
                                             }
                                         }
                                         if (com.opentune.ui.settings.Premium.style() != 0) {
-                                            com.opentune.ui.settings.StyledTransport(state.isPlaying, actions.previous, actions.togglePlay, actions.next, state.hasNext)
+                                            com.opentune.ui.settings.StyledTransport(state.isPlaying, actions.previous, actions.togglePlay, actions.next, state.hasNext,
+                                                liked = isLiked, like = { LibraryStore.setLiked(current, !isLiked) },
+                                                progress = { if (state.durationMs > 0) position() / state.durationMs.toFloat() else 0f })
                                         } else PlayerControls(
                                             modifier = Modifier.swipeRegion(swipeRegions, "transport buttons"),
                                             isPlaying = state.isPlaying,
@@ -3129,6 +3131,7 @@ private fun StarButton(liked: Boolean, artworkUrl: String?, onClick: () -> Unit)
             Modifier.size(24.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value },
             tint = if (liked) likeColor else LocalContentColor.current
         )
+            com.opentune.ui.components.LikeFill(liked)
     }
 }
 
@@ -3202,6 +3205,7 @@ private fun HeartButton(liked: Boolean, artworkUrl: String?, onClick: () -> Unit
                 Modifier.size(24.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value },
                 tint = if (liked) likeColor else LocalContentColor.current
             )
+            com.opentune.ui.components.LikeFill(liked)
         }
         // Drawn past the button's edges, over whatever is around it.
         if (burst.value < 1f) LikeBurst(

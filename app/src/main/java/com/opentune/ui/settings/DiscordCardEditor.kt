@@ -131,7 +131,7 @@ internal fun DiscordCardExample(collapse: Float) {
         }
     }
     val sample = (live?.let { it.copy(positionMs = (shownPosition ?: it.positionMs).coerceAtMost(if (it.durationMs > 0) it.durationMs else Long.MAX_VALUE)) }) ?: DiscordRpc.NowPlaying(
-        videoId = "", title = "Tell Me Something I Don't Know", artist = "aerluc",
+        videoId = "", title = "Tell Me Something I Don't Know", artist = "Muse",
         album = "Single", artworkUrl = "https://i.ytimg.com/vi/4xnka1XfWOk/hqdefault.jpg", durationMs = 140_000, positionMs = 28_000,
         rate = 1f, playing = true, quality = "127 kbps · 48 kHz",
     )

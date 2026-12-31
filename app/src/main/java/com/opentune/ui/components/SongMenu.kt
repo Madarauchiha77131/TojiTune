@@ -539,7 +539,8 @@ private fun QuickAction(
                 }),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, null, Modifier.size(24.dp), tint = if (active) accent else tint.ink)
+            if (progress != null && !waiting) WaterFill(progress, Modifier.size(48.dp))
+            else Icon(icon, null, Modifier.size(24.dp), tint = if (active) accent else tint.ink)
         }
         Text(
             com.opentune.ui.theme.tr(label), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium,

@@ -6,12 +6,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SupportTest {
-    @Test fun buildsAUpiLinkWithTheAmountFilledIn() {
-        assertEquals(
-            "upi://pay?pa=${Support.UPI_ID}&pn=TojiTune&am=99.00&cu=INR&tn=Support%20TojiTune",
-            Support.upiLink(99.0),
-        )
-        assertEquals("upi://pay?pa=${Support.UPI_ID}&pn=TojiTune&am=12.50&cu=INR&tn=Support%20TojiTune", Support.upiLink(12.5))
+    @Test fun trialEndsAfterExactlyTwoDays() {
+        val premium = com.opentune.ui.settings.Premium
+        val start = 1900000000000L
+        val end = start + 172800000L
+        assertFalse(premium.trialValid(end, start - 1))
+        assertTrue(premium.trialValid(end, start))
+        assertTrue(premium.trialValid(end, end - 1))
+        assertFalse(premium.trialValid(end, end))
+        assertFalse(premium.trialValid(0L, start))
     }
 
     private fun days(value: Long) = java.util.concurrent.TimeUnit.DAYS.toMillis(value)

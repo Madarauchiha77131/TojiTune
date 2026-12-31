@@ -327,7 +327,7 @@ fun SettingsScreen(
                 }
             }
             CompositionLocalProvider(LocalPreviewLive provides previewsLive.value) {
-                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                Box(Modifier.fillMaxSize().background(com.opentune.ui.components.oceanSurface())) {
                     if (key == "amazonmatches") {
                         AmazonMusicMatchesScreen(contentPadding, onBack = { openKey = NESTED_PAGES[openKey] })
                     } else if (key == "amazonimport") {
@@ -580,7 +580,7 @@ fun SettingsScreen(
                                 }
                                 item {
                                     Text(
-                                        com.opentune.i18n.Tr.f("TojiTune {0} • GNU GPL v3 • Lyrics from LRCLIB", BuildConfig.VERSION_NAME),
+                                        com.opentune.i18n.Tr.f("TojiTune {0} • Lyrics from LRCLIB", BuildConfig.VERSION_NAME),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         textAlign = TextAlign.Center,
@@ -705,7 +705,7 @@ private fun DeveloperCard(name: String, avatarUrl: String, profileUrl: String) {
     val context = LocalContext.current
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.padding(vertical = 8.dp),
+        modifier = Modifier.clickable { context.startActivity(Intent(Intent.ACTION_VIEW, profileUrl.toUri())) }.padding(vertical = 8.dp),
     ) {
         Box {
             Artwork(avatarUrl, Modifier.size(64.dp), CircleShape)
@@ -726,58 +726,11 @@ private fun DeveloperCard(name: String, avatarUrl: String, profileUrl: String) {
     }
 }
 
-/**
- * The About page's Contributors sheet: the repo's contributors, read from
- * GitHub as the sheet opens (see [com.opentune.data.Contributors]), one row
- * per person, a tap opening their GitHub profile.
- */
 @Composable
 private fun ContributorsSheet(onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    var people by remember { mutableStateOf<List<com.opentune.data.Contributors.Person>?>(null) }
-    var failed by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        val loaded = com.opentune.data.Contributors.people()
-        if (loaded == null) failed = true else people = loaded
-    }
-    com.opentune.ui.components.FloatingCard(onDismiss = onDismiss, title = "Contributors", icon = ImageVector.vectorResource(AppIcons.People)) {
-        val list = people
-        when {
-            failed -> Text(
-                com.opentune.i18n.Tr.f("Couldn't load the contributors. Check your connection and try again."),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 14.dp),
-            )
-            list == null -> Box(Modifier.fillMaxWidth().padding(vertical = 22.dp), contentAlignment = Alignment.Center) {
-                androidx.compose.material3.CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 2.5.dp)
-            }
-            list.isEmpty() -> Text(
-                com.opentune.i18n.Tr.f("No contributors yet."),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 14.dp),
-            )
-            else -> list.forEach { person ->
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Artwork(person.avatarUrl, Modifier.size(44.dp), CircleShape)
-                    Text(person.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 14.dp).weight(1f))
-                    // Only the GitHub badge is the button, as on the developers' cards above.
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .size(34.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape)
-                            .clickable { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, person.profileUrl.toUri())) } },
-                    ) {
-                        Icon(githubLogo, "GitHub", Modifier.size(19.dp), tint = MaterialTheme.colorScheme.onSurface)
-                    }
-                }
-            }
+    com.opentune.ui.components.FloatingCard(onDismiss = onDismiss, title = "Contributors") {
+        listOf("Madara Uchiha", "Codex", "Muse").forEach {
+            Text(it, Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
         }
     }
 }
@@ -870,6 +823,7 @@ private fun settingsSections(
     var contributorsOpen by remember { mutableStateOf(false) }
     val pendingUpdate by UpdateCheck.pending.collectAsState()
     var updateBytes by remember { mutableStateOf(0L) }
+    var premiumStylesOpen by remember { mutableStateOf(false) }
     var playerStyleDialog by remember { mutableStateOf(false) }
     var automixPerformanceDialog by remember { mutableStateOf(false) }
     var remixOpen by remember { mutableStateOf(false) }
@@ -1037,7 +991,7 @@ private fun settingsSections(
         com.opentune.ui.components.WhatsNew.since(null, BuildConfig.VERSION_NAME, BuildConfig.CHANGELOG),
         BuildConfig.VERSION_NAME, onDismiss = { showWhatsNew = false },
     )
-    if (supportDialog) com.opentune.ui.components.SupportDialog(onDismiss = { supportDialog = false })
+    if (supportDialog) PaymentPage { supportDialog = false }
     if (contributorsOpen) ContributorsSheet { contributorsOpen = false }
     if (followedDialog) FollowedArtistsDialog(onDismiss = { followedDialog = false })
     if (hiddenDialog) HiddenDialog(onDismiss = { hiddenDialog = false })
@@ -1073,6 +1027,7 @@ private fun settingsSections(
             onDismiss = { automixPerformanceDialog = false },
         )
     }
+    if (premiumStylesOpen) PremiumGallery { premiumStylesOpen = false }
     if (playerStyleDialog) {
         ChoiceSheet(
             title = "Player layout",
@@ -2049,6 +2004,11 @@ private fun settingsSections(
                 },
                 Entry("Pure black", "oled amoled") {
                     ToggleRow("Pure black", theme.pureBlack, { v -> AppSettings.updateTheme { it.copy(pureBlack = v) } }, summary = "Black backgrounds with neutral gray cards in dark theme", icon = ImageVector.vectorResource(AppIcons.Wallpaper))
+                },
+                Entry("Premium player styles", "premium styles glassmorphism claymorphism pink neubrutalism retro os spatial ui owner test unlock") {
+                    NavRow("Premium player styles", { premiumStylesOpen = true },
+                        summary = if (Premium.active()) "Selected • " + Premium.names[Premium.style()] else "Preview all five styles • Owner test unlock",
+                        icon = ImageVector.vectorResource(AppIcons.Palette))
                 },
                 Entry("Player layout", "player style layout vinyl record lyrics minimal classic screen") {
                     NavRow("Player layout", { playerStyleDialog = true }, summary = ui.playerStyle.summary, icon = ImageVector.vectorResource(AppIcons.Album), value = ui.playerStyle.label)
@@ -3030,12 +2990,16 @@ private fun settingsSections(
                         icon = ImageVector.vectorResource(AppIcons.Info),
                     )
                 },
-                Entry("TojiTune community", "github discord community addons developer") { androidx.compose.foundation.layout.Column { CommunityBanner(); TojiSettings() } },
+                Entry("TojiTune community", "github discord community addons developer") { CommunityBanner() },
                 Entry("Contributors", "contributors github community helpers developers") {
                     NavRow("Contributors", { contributorsOpen = true }, summary = "The people who pitch in with fixes and improvements", icon = ImageVector.vectorResource(AppIcons.People))
                 },
-                Entry("Support TojiTune", "donate upi pay money tip support developer") {
-                    NavRow("Support TojiTune", { supportDialog = true }, summary = "A small thank-you helps keep TojiTune going", icon = ImageVector.vectorResource(AppIcons.Favorite))
+                Entry("Subscription", "premium lifetime trial upi") {
+                    NavRow("Subscription", { supportDialog = true }, summary = "₹50 lifetime • Two-day free trial", icon = ImageVector.vectorResource(AppIcons.Favorite))
+                },
+                Entry("License", "GPL copyright OpenTune attribution") {
+                    NavRow("License", { context.startActivity(Intent(Intent.ACTION_VIEW, "https://github.com/Madarauchiha77131/TojiTune/blob/main/LICENSE".toUri())) },
+                        summary = "GNU GPL v3 • Based on OpenTune by justshivv, aerluc and contributors", icon = ImageVector.vectorResource(AppIcons.Code))
                 },
                 Entry("Star on GitHub", "star github rate like") {
                     NavRow("Star on GitHub", {
@@ -3045,14 +3009,14 @@ private fun settingsSections(
                 Entry("Source code", "github open source license gpl") {
                     NavRow("Source code", {
                         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, links.github.toUri())) }
-                    }, summary = links.github.removePrefix("https://").trimEnd('/') + " · GPL v3", icon = ImageVector.vectorResource(AppIcons.Code))
+                    }, summary = links.github.removePrefix("https://").trimEnd('/'), icon = ImageVector.vectorResource(AppIcons.Code))
                 },
             ) + followEntries(links, context) + listOf(
-                Entry("justshivv", "github developer creator justshivv") {
-                    DeveloperCard("justshivv", "https://avatars.githubusercontent.com/u/78946189?v=4", "https://github.com/justshivv")
+                Entry("Madara Uchiha", "owner github developer") {
+                    DeveloperCard("Madara Uchiha", "https://github.com/Madarauchiha77131.png", "https://github.com/Madarauchiha77131")
                 },
-                Entry("aerluc", "github developer aerluc") {
-                    DeveloperCard("aerluc", "https://avatars.githubusercontent.com/u/122277259?v=4", "https://github.com/aerluc")
+                Entry("Codex", "developer") {
+                    DeveloperCard("Codex", "https://github.com/openai.png", "https://openai.com/codex/")
                 },
                 Entry("Export diagnostics", "log share troubleshooting bug report") {
                     NavRow("Export diagnostics", {
@@ -3084,7 +3048,6 @@ private fun followEntries(links: com.opentune.data.config.AppConfig, context: Co
     val named = listOfNotNull(
         links.website?.let { Triple("Website", it, AppIcons.Public) },
     ) + links.socials.map { (key, url) -> Triple(SOCIAL_NAMES[key] ?: key, url, AppIcons.OpenInNew) } + listOfNotNull(
-        links.donate?.let { Triple("Donate", it, AppIcons.Favorite) },
         links.privacy?.let { Triple("Privacy policy", it, AppIcons.Lock) },
     )
     return named.map { (name, url, icon) ->

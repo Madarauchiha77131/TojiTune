@@ -32,43 +32,43 @@
     </style>
     <style name="Theme.OpenTune.Starting.Midnight" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/opening_field</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_midnight</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_classic</item>
         <item name="windowSplashScreenAnimationDuration">0</item>
         <item name="postSplashScreenTheme">@style/Theme.OpenTune</item>
     </style>
     <style name="Theme.OpenTune.Starting.Pearl" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/opening_field</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_pearl</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_classic</item>
         <item name="windowSplashScreenAnimationDuration">0</item>
         <item name="postSplashScreenTheme">@style/Theme.OpenTune</item>
     </style>
     <style name="Theme.OpenTune.Starting.Rose" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/opening_field</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_rose</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_classic</item>
         <item name="windowSplashScreenAnimationDuration">0</item>
         <item name="postSplashScreenTheme">@style/Theme.OpenTune</item>
     </style>
     <style name="Theme.OpenTune.Starting.Ocean" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/opening_field</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_ocean</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_classic</item>
         <item name="windowSplashScreenAnimationDuration">0</item>
         <item name="postSplashScreenTheme">@style/Theme.OpenTune</item>
     </style>
     <style name="Theme.OpenTune.Starting.Aurora" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/opening_field</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_aurora</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_classic</item>
         <item name="windowSplashScreenAnimationDuration">0</item>
         <item name="postSplashScreenTheme">@style/Theme.OpenTune</item>
     </style>
     <style name="Theme.OpenTune.Starting.Gold" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/opening_field</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_gold</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_classic</item>
         <item name="windowSplashScreenAnimationDuration">0</item>
         <item name="postSplashScreenTheme">@style/Theme.OpenTune</item>
     </style>
     <style name="Theme.OpenTune.Starting.Neon" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/opening_field</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_neon</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_classic</item>
         <item name="windowSplashScreenAnimationDuration">0</item>
         <item name="postSplashScreenTheme">@style/Theme.OpenTune</item>
     </style>

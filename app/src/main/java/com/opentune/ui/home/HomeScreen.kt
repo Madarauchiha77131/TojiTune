@@ -137,7 +137,7 @@ fun HomeScreen(
 ) {
     val platform = "android"
     val runtime by com.opentune.data.config.RemoteConfig.state.collectAsState()
-    val festival = rememberFestivalPrompt()
+
     val playback by AppSettings.playback.collectAsState()
     val loader = rememberLoader(homeCacheKey(playback.recommender)) { MusicRepository.home() }
     val liveState by loader.state.collectAsState()
@@ -301,7 +301,7 @@ fun HomeScreen(
     val tabPill = com.opentune.ui.components.rememberTabPill {
         if (onRecognize != null) {
             IconButton(onClick = onRecognize) {
-                Icon(ImageVector.vectorResource(AppIcons.GraphicEq), "Name a song playing nearby")
+                com.opentune.ui.components.Turntable(Modifier.size(30.dp), "Name a song playing nearby")
             }
         }
     }
@@ -351,7 +351,7 @@ fun HomeScreen(
         onRefresh = refreshHome,
         modifier = Modifier.fillMaxSize(),
     ) {
-        LazyColumn(state = listState, contentPadding = contentPadding, modifier = Modifier.fillMaxSize().nestedScroll(covers.scrollWatch)) {
+        LazyColumn(state = listState, contentPadding = contentPadding, modifier = Modifier.fillMaxSize().background(com.opentune.ui.components.oceanSurface()).nestedScroll(covers.scrollWatch)) {
             item(key = "top", contentType = "top") {
                 // A greeting for the time of day, by name when signed in, with the
                 // account (and settings) one tap away on the right.
@@ -410,6 +410,7 @@ fun HomeScreen(
                     }
                 }
             }
+            item(key = "toji-premium") { com.opentune.ui.settings.SubscriptionEntry() }
             if (sectionStage == 0) item(key = "opening-bones", contentType = "opening-bones") {
                 OpeningBones(
                     HomeShellConfig(
@@ -438,15 +439,6 @@ fun HomeScreen(
                 com.opentune.ui.library.OfflineDownloads(actions, onOpenDownloads)
             }
             if (sectionStage >= 1 && ui.homeStreaks) item(key = "streaks", contentType = "streaks") { val badges = badgesHolder.value; if (badges.isNotEmpty()) StreakPills(badges) }
-            // One card at a time above the music, so it starts on the first screen: the festival
-            // corner first, then the dashboard's banners (Discord's last), once the corner is known empty.
-            if (sectionStage >= 1) item(key = "festival", contentType = "festival") { FestivalCard(festival) }
-            if (sectionStage >= 1) item(key = "remote-banner", contentType = "banner") {
-                val closedBanners by com.opentune.data.config.HomeDismissals.banners.collectAsState()
-                val banner = if (festival.showing || !festival.loaded) null
-                else homeBanner(runtime.banners.filter { platform in it.platforms && it.id !in closedBanners }, runtime.discord)
-                if (banner != null) key(banner.id) { RemoteBannerCard(banner) }
-            }
             // Home's top stays put: Speed dial, the daylist, Quick picks. Under it, the rows made
             // for you and YouTube Music's shelves in an order of their own (see HomeLayout).
             if (sectionStage >= 1 && "speed-dial" in on && ui.speedDial) item(key = "speed-dial", contentType = "speed-dial") {

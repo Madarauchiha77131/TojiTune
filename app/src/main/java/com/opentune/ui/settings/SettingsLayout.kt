@@ -192,8 +192,9 @@ internal val SETTINGS_CATEGORIES = listOf(
         ),
     ),
     SettingsCategory(
-        "player", "Player", "Layout, background, cover art, Canvas, seek bar and what it shows", AppIcons.Album,
+        "player", "Player", "Premium styles, layout, background, cover art and seek bar", AppIcons.Album,
         listOf(
+            "Premium styles" to listOf("Premium player styles"),
             "Layout" to listOf("Player layout", "Player background", "Player buttons", "Player beside the page"),
             "Cover art" to listOf("Full-screen cover art", "Match background to cover", "Cover corners", "Glow under the cover", "Song change", "Album covers"),
             "Animated covers and Canvas" to listOf("Animated covers", "Moving cover art", "Animated covers on Wi-Fi only", "Moving covers on Home"),
@@ -250,8 +251,8 @@ internal val SETTINGS_CATEGORIES = listOf(
     SettingsCategory(
         "about", "About", "Source code, community, help and privacy", AppIcons.Info,
         listOf(
-            "Developers" to listOf("justshivv", "aerluc"),
-            "Community" to listOf("TojiTune community", "Contributors", "Source code", "Star on GitHub", "Support TojiTune"),
+            "Developers" to listOf("Madara Uchiha", "Codex"),
+            "Community" to listOf("TojiTune community", "Contributors", "Source code", "Star on GitHub", "Subscription", "License"),
             "Help" to listOf("Show the welcome again", "Export diagnostics"),
             "Privacy" to listOf("Count this phone in usage numbers"),
         ),

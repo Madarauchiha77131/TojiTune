@@ -38,7 +38,7 @@
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowSplashScreenBackground">@color/opening_field</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_midnight</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_classic</item>
         <item name="android:windowSplashScreenAnimationDuration">0</item>
 
     </style>
@@ -47,7 +47,7 @@
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowSplashScreenBackground">@color/opening_field</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_pearl</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_classic</item>
         <item name="android:windowSplashScreenAnimationDuration">0</item>
 
     </style>
@@ -56,7 +56,7 @@
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowSplashScreenBackground">@color/opening_field</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_rose</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_classic</item>
         <item name="android:windowSplashScreenAnimationDuration">0</item>
 
     </style>
@@ -65,7 +65,7 @@
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowSplashScreenBackground">@color/opening_field</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_ocean</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_classic</item>
         <item name="android:windowSplashScreenAnimationDuration">0</item>
 
     </style>
@@ -74,7 +74,7 @@
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowSplashScreenBackground">@color/opening_field</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_aurora</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_classic</item>
         <item name="android:windowSplashScreenAnimationDuration">0</item>
 
     </style>
@@ -83,7 +83,7 @@
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowSplashScreenBackground">@color/opening_field</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_gold</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_classic</item>
         <item name="android:windowSplashScreenAnimationDuration">0</item>
 
     </style>
@@ -92,7 +92,7 @@
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowSplashScreenBackground">@color/opening_field</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_neon</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_classic</item>
         <item name="android:windowSplashScreenAnimationDuration">0</item>
 
     </style>

@@ -7,6 +7,9 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -88,7 +91,11 @@ fun GroupCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
             .clip(AppShapes.extraLarge)
-            .background(MaterialTheme.colorScheme.surfaceContainer),
+            .background(Brush.linearGradient(listOf(
+                MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = .85f),
+                MaterialTheme.colorScheme.surfaceContainer.copy(alpha = .53f))))
+            .border(1.dp, Brush.linearGradient(listOf(Color.White.copy(alpha=.34f),
+                MaterialTheme.colorScheme.primary.copy(alpha=.12f), Color.White.copy(alpha=.09f))), AppShapes.extraLarge),
         content = content,
     )
 }
@@ -149,12 +156,15 @@ fun SettingRow(
                 leading()
                 Box(Modifier.width(26.dp))
             } else if (icon != null) {
-                Icon(icon, null, tint = (if (posterLayout()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface).copy(alpha = alpha), modifier = Modifier.size(26.dp))
-                Box(Modifier.width(26.dp))
+                Box(Modifier.size(38.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = .12f),
+                    androidx.compose.foundation.shape.RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                    Icon(icon, null, tint = MaterialTheme.colorScheme.primary.copy(alpha = alpha), modifier = Modifier.size(22.dp))
+                }
+                Box(Modifier.width(14.dp))
             }
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(com.opentune.ui.theme.tr(title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Normal, color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha), modifier = Modifier.weight(1f, fill = false), maxLines = titleMaxLines, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    Text(com.opentune.ui.theme.tr(title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha), modifier = Modifier.weight(1f, fill = false), maxLines = titleMaxLines, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     if (beta) BetaTag(Modifier.padding(start = 8.dp).alpha(alpha))
                 }
                 if (!shownSummary.isNullOrBlank()) {
