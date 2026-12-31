@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/icon.png" alt="TojiTune logo" width="160">
+</p>
+
 <h1 align="center">TojiTune</h1>
 
 <h3 align="center">All of YouTube Music. None of the noise.</h3>
