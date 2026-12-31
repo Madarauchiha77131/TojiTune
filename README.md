@@ -31,6 +31,19 @@
   <a href="https://t.me/+2Fxg6o4jEKAxOGQ1">Telegram</a>
 </p>
 
+<h2 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/icons/devices-dark.svg"><img src="docs/icons/devices-light.svg" width="38" height="38" align="absmiddle" alt=""></picture> Available on</h2>
+
+<table align="center">
+  <tr>
+    <td align="center"><a href="https://github.com/Madarauchiha77131/TojiTune/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/icons/platform-android-dark.svg"><img src="docs/icons/platform-android-light.svg" width="48" height="48" alt=""></picture><br><b>Android</b></a></td>
+    <td align="center"><a href="docs/install.md#android-tv"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/icons/platform-androidtv-dark.svg"><img src="docs/icons/platform-androidtv-light.svg" width="48" height="48" alt=""></picture><br><b>Android TV</b></a></td>
+    <td align="center"><a href="https://github.com/Madarauchiha77131/TojiTune/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/icons/platform-windows-dark.svg"><img src="docs/icons/platform-windows-light.svg" width="48" height="48" alt=""></picture><br><b>Windows</b></a></td>
+    <td align="center"><a href="https://github.com/Madarauchiha77131/TojiTune/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/icons/platform-macos-dark.svg"><img src="docs/icons/platform-macos-light.svg" width="48" height="48" alt=""></picture><br><b>macOS</b></a></td>
+    <td align="center"><a href="https://github.com/Madarauchiha77131/TojiTune/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/icons/platform-linux-dark.svg"><img src="docs/icons/platform-linux-light.svg" width="48" height="48" alt=""></picture><br><b>Linux</b></a></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/icons/platform-web-dark.svg"><img src="docs/icons/platform-web-light.svg" width="48" height="48" alt=""></picture><br><b>Web</b></td>
+  </tr>
+</table>
+
 ## Features
 
 - Free music for all users, no ads
