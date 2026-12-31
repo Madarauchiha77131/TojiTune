@@ -25,18 +25,6 @@
   <a href="https://t.me/+2Fxg6o4jEKAxOGQ1">Telegram</a>
 </p>
 
-<h2 align="center">Screenshots</h2>
-
-<p align="center">
-  <img src="docs/cards/01-taste.webp" alt="Starts with your taste" width="32%">
-  <img src="docs/cards/02-mood.webp" alt="Made for your mood" width="32%">
-  <img src="docs/cards/03-color.webp" alt="Color from every cover" width="32%">
-<br>
-  <img src="docs/cards/04-lyrics.webp" alt="Every word, in time" width="32%">
-  <img src="docs/cards/05-radio.webp" alt="Radio from everywhere" width="32%">
-  <img src="docs/cards/06-together.webp" alt="Same song, same second" width="32%">
-</p>
-
 ## Features
 
 - Free music for all users, no ads
