@@ -600,3 +600,40 @@ fun Modifier.raisedLens(source: LensSource?, shape: Shape, dark: Boolean): Modif
     ) else this.clip(shape).background(
         Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.12f), Color.White.copy(alpha = 0.02f), Color.White.copy(alpha = 0.06f)))
     )
+
+// Separate recording layer: the lens must never sample its own row.
+internal val LocalSettingsGlass = staticCompositionLocalOf { false }
+
+@Composable
+internal fun SettingsGlassLayer(content: @Composable BoxScope.() -> Unit) {
+    val backdrop = rememberLayerBackdrop()
+    val haze = rememberHazeState()
+    val sampled = backdropBlurOn()
+    val ui by AppSettings.ui.collectAsState()
+    val dark = MaterialTheme.colorScheme.background.luminance() < .45f
+    Box(Modifier.fillMaxSize()) {
+        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()
+            .then(if (sampled) Modifier.layerBackdrop(backdrop) else Modifier)
+            .background(oceanSurface()).hazeSource(haze)) {
+            fun orb(x: Float, y: Float, c: Color) {
+                drawRect(Brush.radialGradient(listOf(c.copy(alpha = if (dark) .32f else .21f), Color.Transparent),
+                    Offset(x*size.width,y*size.height), size.minDimension*.69f))
+            }
+            orb(.02f,.18f,Color(0xFF27D2F2))
+            orb(.96f,.52f,Color(0xFF8674FC))
+            orb(.2f,.95f,Color(0xFF048B9C))
+        }
+        CompositionLocalProvider(LocalSettingsGlass provides true,
+            LocalBackdrop provides backdrop.takeIf { sampled },
+            LocalHazeState provides haze.takeUnless { ui.reduceBlur }) { content() }
+    }
+}
+
+@Composable
+internal fun Modifier.settingsLens(shape: Shape = androidx.compose.foundation.shape.RoundedCornerShape(23.dp)): Modifier {
+    if (!LocalSettingsGlass.current) return this
+    return this.glass(shape, MaterialTheme.colorScheme.surface.copy(alpha=.32f), swell=false)
+        .clip(shape)
+        .background(Brush.verticalGradient(listOf(Color.White.copy(.12f),Color.Transparent,Color.Black.copy(.035f))))
+        .border(1.dp,Brush.linearGradient(listOf(Color.White.copy(.60f),Color.White.copy(.08f),Color.White.copy(.27f))),shape)
+}

@@ -111,7 +111,7 @@ internal fun AppIconDialog(onDismiss: () -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Your launcher controls the icon shape. Changes may take a moment to appear.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             // Three to a row, each as the launcher would show it, the chosen one ringed and ticked.
-            AppIcon.entries.filter { Premium.active() || it.ordinal !in 1..3 }.chunked(3).forEach { row ->
+            AppIcon.entries.chunked(3).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     row.forEach { icon ->
                         val chosen = selected == icon

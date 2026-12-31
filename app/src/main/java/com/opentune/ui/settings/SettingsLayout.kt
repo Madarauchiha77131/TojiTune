@@ -252,7 +252,7 @@ internal val SETTINGS_CATEGORIES = listOf(
         "about", "About", "Source code, community, help and privacy", AppIcons.Info,
         listOf(
             "Developers" to listOf("Madara Uchiha", "Codex"),
-            "Community" to listOf("TojiTune community", "Contributors", "Source code", "Star on GitHub", "Subscription", "License"),
+            "Community" to listOf("TojiTune community", "Contributors", "Source code", "Star on GitHub", "Lifetime Premium", "License"),
             "Help" to listOf("Show the welcome again", "Export diagnostics"),
             "Privacy" to listOf("Count this phone in usage numbers"),
         ),

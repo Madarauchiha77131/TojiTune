@@ -12,6 +12,9 @@ import com.opentune.ui.friendlyError
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -340,35 +343,52 @@ class SearchViewModel(application: android.app.Application) : androidx.lifecycle
      */
     @OptIn(FlowPreview::class)
     private suspend fun watchLive() {
-        _query.map { it.trim() }.distinctUntilChanged().debounce(LIVE_DEBOUNCE_MS).collectLatest { q ->
-            if (q.length < 2 || q == _submitted.value) {
-                if (q.isEmpty()) _live.value = emptyList()
+        _query.map { it.trim() }.distinctUntilChanged().collectLatest { q ->
+            if (q.length < 2 || q == _submitted.value) return@collectLatest
+            val key = "${SearchFilter.ALL}:${q.lowercase()}"
+            val cached = recentSearches[key]
+            if (!cached.isNullOrEmpty()) {
+                _live.value = cached.take(LIVE_ROWS)
                 return@collectLatest
             }
-            val key = "${SearchFilter.ALL}:${q.lowercase()}"
-            val rows = recentSearches[key] ?: runCatching { MusicRepository.search(q, SearchFilter.ALL) }.getOrNull()?.also { recentSearches[key] = it }
-            if (rows != null) _live.value = rows.take(LIVE_ROWS)
+            delay(LIVE_DEBOUNCE_MS)
+            if (q == _submitted.value) return@collectLatest
+            // One focused request while typing. Mixed artist and album shelves load on submit.
+            val rows = readOrNull { MusicRepository.search(q, SearchFilter.SONGS) }.orEmpty()
+            currentCoroutineContext().ensureActive()
+            if (_query.value.trim() != q || _submitted.value == q) return@collectLatest
+            if (rows.isNotEmpty()) recentSearches[key] = rows
+            _live.value = rows.take(LIVE_ROWS)
         }
     }
 
-    @OptIn(FlowPreview::class)
     private suspend fun watchSuggestions() {
-        _query.map { it.trim() }.distinctUntilChanged().debounce(220).collectLatest { q ->
-            if (q.isEmpty() || q == _submitted.value) {
-                _suggestions.value = emptyList()
-                return@collectLatest
-            }
-            _suggestions.value = runCatching { MusicRepository.suggestions(q) }.getOrDefault(_suggestions.value)
+        _query.map { it.trim() }.distinctUntilChanged().collectLatest { q ->
+            if (q.isEmpty() || q == _submitted.value) return@collectLatest
+            delay(120L)
+            if (q == _submitted.value) return@collectLatest
+            val results = readOrNull { MusicRepository.suggestions(q) }.orEmpty()
+            currentCoroutineContext().ensureActive()
+            if (_query.value.trim() == q && _submitted.value != q) _suggestions.value = results
         }
     }
 
     fun onQueryChange(value: String) {
+        if (value.trim() != _query.value.trim()) {
+            _live.value = emptyList()
+            _suggestions.value = emptyList()
+            searchJob?.cancel()
+            moreJob?.cancel()
+            mineJob?.cancel()
+            _submitted.value = null
+        }
         _query.value = value
     }
 
     fun submit(value: String) {
         val q = value.trim()
         if (q.isEmpty()) return
+        if (_submitted.value != q) _filter.value = SearchFilter.ALL
         _query.value = q
         _submitted.value = q
         AppSettings.addRecentSearch(q)
@@ -401,13 +421,18 @@ class SearchViewModel(application: android.app.Application) : androidx.lifecycle
         }
         searchJob = viewModelScope.launch {
             val fresh = try {
-                MusicRepository.searchPage(q, f).let { (rows, token) -> withVideos(q, f, rows) to token }
+                MusicRepository.searchPage(q, f).let { (rows, token) ->
+                    currentCoroutineContext().ensureActive()
+                    if (rows.isNotEmpty()) show(UiState.Success(rows))
+                    withVideos(q, f, rows).ifEmpty { kept.orEmpty() } to token
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 if (kept == null) show(UiState.Error(friendlyError(e)))
                 null
             } ?: return@launch
+            currentCoroutineContext().ensureActive()
             val (rows, token) = fresh
             show(UiState.Success(rows))
             nextPage = token
@@ -445,6 +470,7 @@ class SearchViewModel(application: android.app.Application) : androidx.lifecycle
                 _more.value = MoreResults.FAILED
                 return@launch
             }
+            currentCoroutineContext().ensureActive()
             val before = _page.value
             val shown = (before.state as? UiState.Success)?.data.orEmpty()
             val added = withoutShown(shown, page.first)
@@ -472,7 +498,7 @@ class SearchViewModel(application: android.app.Application) : androidx.lifecycle
     }
 
     private companion object {
-        const val LIVE_DEBOUNCE_MS = 380L
+        const val LIVE_DEBOUNCE_MS = 190L
         const val LIVE_ROWS = 12
         const val VIDEOS_FOR_SONGS = 5
         const val OTHER_DEBOUNCE_MS = 300L

@@ -272,7 +272,11 @@ fun PlayerScreen(
     // setting doesn't reach.
     val stillSystem = com.opentune.ui.components.systemAnimationsRemoved()
     val ui = remember(settingsUi, stillSystem) { if (stillSystem && !settingsUi.reduceAnimation) settingsUi.copy(reduceAnimation = true) else settingsUi }
-    val shown = current
+    val shown = remember(current) {
+        if (current.thumbnailUrl.isNullOrBlank() && current.videoId.matches(Regex("[A-Za-z0-9_-]{11}")))
+            current.copy(thumbnailUrl = "https://i.ytimg.com/vi/${current.videoId}/hqdefault.jpg")
+        else current
+    }
     val source by vm.source.collectAsState()
     val audioFormat by vm.audioFormat.collectAsState()
     val coverVideo by vm.coverVideo.collectAsState()
@@ -348,7 +352,7 @@ fun PlayerScreen(
             shuffleMode, smartShuffleAvailable, coverVideo, canvasVideo, loadingMessage,
             videoMode, videoAvailable,
         ),
-        position = rememberPlaybackPosition(vm),
+        position = rememberPlaybackPosition(vm) { if (com.opentune.ui.settings.Premium.style() == 0) 0L else 100L },
         buffered = vm::bufferedPositionMs,
         actions = actions,
         seeks = rememberSeekCount(vm),
@@ -434,6 +438,12 @@ fun PlayerLayout(
     /** A frame of the picture has been drawn since the video was turned on; until then its box shows the cover. */
     videoReady: () -> Boolean = { true },
 ) {
+    val selectedDeck = com.opentune.ui.settings.Premium.style()
+    if (selectedDeck != 0 && !state.videoMode && !initialLyrics) {
+        LaunchedEffect(Unit) { onCovering(true); onVideoShown(false) }
+        com.opentune.ui.settings.FullDeck(selectedDeck, state, actions, position)
+        return
+    }
     val current = state.song
     val theme = state.theme
     val sound = state.sound
@@ -637,7 +647,7 @@ fun PlayerLayout(
     val backdrop = rememberLayerBackdrop()
     val style = state.ui.playerStyle
     val apple = style == PlayerStyle.APPLE_MUSIC
-    val amoled = com.opentune.ui.settings.Premium.style() != 0 || theme.playerBackground == com.opentune.data.settings.PlayerBackground.AMOLED
+    val amoled = theme.playerBackground == com.opentune.data.settings.PlayerBackground.AMOLED
     // A Spotify Canvas is drawn behind the player, in the cover's place, by every background but
     // AMOLED black, which keeps the screen black and so never draws it. Only where it's drawn does
     // the cover step aside for it: under AMOLED the cover stays, the Canvas or not.
@@ -675,7 +685,7 @@ fun PlayerLayout(
 
     // The plain cover flies, square or edge to edge; the vinyl, cassette and other designs just change view.
     // (The same test as Settings' and the flying cover's, playerCoverEdgeToEdge.)
-    val fullStyle = !landscape && com.opentune.ui.components.playerCoverEdgeToEdge(state.ui, theme)
+    val fullStyle = !landscape && !amoled && com.opentune.ui.components.playerCoverEdgeToEdge(state.ui, theme)
     // While the music video shows, it takes the cover's region in every style: a box with a
     // card's corners filling the region edge to edge, or as wide as the square cover (see
     // VideoCoverPane). Sideways keeps the designs' own frames: the takeover is a portrait layout.
@@ -2226,11 +2236,7 @@ fun PlayerLayout(
                                                 )
                                             }
                                         }
-                                        if (com.opentune.ui.settings.Premium.style() != 0) {
-                                            com.opentune.ui.settings.StyledTransport(state.isPlaying, actions.previous, actions.togglePlay, actions.next, state.hasNext,
-                                                liked = isLiked, like = { LibraryStore.setLiked(current, !isLiked) },
-                                                progress = { if (state.durationMs > 0) position() / state.durationMs.toFloat() else 0f })
-                                        } else PlayerControls(
+                                        PlayerControls(
                                             modifier = Modifier.swipeRegion(swipeRegions, "transport buttons"),
                                             isPlaying = state.isPlaying,
                                             isBuffering = state.isBuffering,

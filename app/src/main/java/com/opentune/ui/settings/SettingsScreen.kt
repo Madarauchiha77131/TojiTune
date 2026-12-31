@@ -20,6 +20,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import com.opentune.ui.components.settingsLens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -256,7 +257,7 @@ fun SettingsScreen(
     // found is opened by its key and returns through NESTED_PAGES.
     val pageKey = if (amazonImportHelp) "amazonimport" else openKey ?: "settings-root"
 
-    Box(Modifier.fillMaxSize()) {
+    com.opentune.ui.components.SettingsGlassLayer {
         androidx.compose.animation.AnimatedContent(
             pageKey,
             modifier = Modifier.fillMaxSize(),
@@ -327,7 +328,7 @@ fun SettingsScreen(
                 }
             }
             CompositionLocalProvider(LocalPreviewLive provides previewsLive.value) {
-                Box(Modifier.fillMaxSize().background(com.opentune.ui.components.oceanSurface())) {
+                Box(Modifier.fillMaxSize()) {
                     if (key == "amazonmatches") {
                         AmazonMusicMatchesScreen(contentPadding, onBack = { openKey = NESTED_PAGES[openKey] })
                     } else if (key == "amazonimport") {
@@ -509,7 +510,7 @@ fun SettingsScreen(
                                         singleLine = true,
                                         placeholder = { Text(com.opentune.ui.theme.tr("Search settings")) },
                                         leadingIcon = { Icon(ImageVector.vectorResource(AppIcons.Search), null) },
-                                        trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(ImageVector.vectorResource(AppIcons.Close), "Clear") } },
+                                        trailingIcon = { if (query.isNotEmpty()) IconButton(modifier = Modifier.settingsLens(), onClick = { query = "" }) { Icon(ImageVector.vectorResource(AppIcons.Close), "Clear") } },
                                         shape = AppShapes.large,
                                         colors = TextFieldDefaults.colors(
                                             focusedIndicatorColor = Color.Transparent,
@@ -705,7 +706,7 @@ private fun DeveloperCard(name: String, avatarUrl: String, profileUrl: String) {
     val context = LocalContext.current
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.clickable { context.startActivity(Intent(Intent.ACTION_VIEW, profileUrl.toUri())) }.padding(vertical = 8.dp),
+        modifier = Modifier.settingsLens().padding(8.dp).clickable { context.startActivity(Intent(Intent.ACTION_VIEW, profileUrl.toUri())) }.padding(vertical = 8.dp),
     ) {
         Box {
             Artwork(avatarUrl, Modifier.size(64.dp), CircleShape)
@@ -740,7 +741,7 @@ private fun ContributorsSheet(onDismiss: () -> Unit) {
 internal fun SeeMoreRow(open: Boolean, hidden: Int, onClick: () -> Unit) {
     val turn by animateFloatAsState(if (open) 180f else 0f, spring(dampingRatio = 1f, stiffness = Spring.StiffnessMediumLow), label = "seeMore")
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(start = 72.dp, end = 24.dp, top = 16.dp, bottom = 16.dp),
+        Modifier.fillMaxWidth().settingsLens().clickable(onClick = onClick).padding(start = 72.dp, end = 24.dp, top = 16.dp, bottom = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -1035,7 +1036,7 @@ private fun settingsSections(
             selected = ui.playerStyle,
             label = { "${it.label} · ${it.summary}" },
             // The Apple-inspired style is edge-to-edge artwork, so choosing it turns that on; it can be turned off after.
-            onSelect = { v -> AppSettings.updateUi { it.copy(playerStyle = v, fullScreenCover = it.fullScreenCover || v == PlayerStyle.APPLE_MUSIC) } },
+            onSelect = { v -> Premium.select(context, 0); AppSettings.updateUi { it.copy(playerStyle = v, fullScreenCover = it.fullScreenCover || v == PlayerStyle.APPLE_MUSIC) } },
             onDismiss = { playerStyleDialog = false },
         )
     }
@@ -2005,9 +2006,9 @@ private fun settingsSections(
                 Entry("Pure black", "oled amoled") {
                     ToggleRow("Pure black", theme.pureBlack, { v -> AppSettings.updateTheme { it.copy(pureBlack = v) } }, summary = "Black backgrounds with neutral gray cards in dark theme", icon = ImageVector.vectorResource(AppIcons.Wallpaper))
                 },
-                Entry("Premium player styles", "premium styles glassmorphism claymorphism pink neubrutalism retro os spatial ui owner test unlock") {
+                Entry("Premium player styles", "premium styles glassmorphism claymorphism pink neubrutalism retro os spatial ui") {
                     NavRow("Premium player styles", { premiumStylesOpen = true },
-                        summary = if (Premium.active()) "Selected • " + Premium.names[Premium.style()] else "Preview all five styles • Owner test unlock",
+                        summary = "Lifetime Premium • " + Premium.names[Premium.style()],
                         icon = ImageVector.vectorResource(AppIcons.Palette))
                 },
                 Entry("Player layout", "player style layout vinyl record lyrics minimal classic screen") {
@@ -2994,8 +2995,8 @@ private fun settingsSections(
                 Entry("Contributors", "contributors github community helpers developers") {
                     NavRow("Contributors", { contributorsOpen = true }, summary = "The people who pitch in with fixes and improvements", icon = ImageVector.vectorResource(AppIcons.People))
                 },
-                Entry("Subscription", "premium lifetime trial upi") {
-                    NavRow("Subscription", { supportDialog = true }, summary = "₹50 lifetime • Two-day free trial", icon = ImageVector.vectorResource(AppIcons.Favorite))
+                Entry("Lifetime Premium", "premium donation lifetime upi") {
+                    NavRow("Lifetime Premium", { supportDialog = true }, summary = "Active for everyone • Optional donation", icon = ImageVector.vectorResource(AppIcons.Favorite))
                 },
                 Entry("License", "GPL copyright OpenTune attribution") {
                     NavRow("License", { context.startActivity(Intent(Intent.ACTION_VIEW, "https://github.com/Madarauchiha77131/TojiTune/blob/main/LICENSE".toUri())) },
@@ -3113,9 +3114,9 @@ private fun BitPerfectSheet(mode: com.opentune.data.settings.BitPerfectOutput, o
         footer = {
             Column {
                 if (mode == com.opentune.data.settings.BitPerfectOutput.USB_DIRECT && direct is com.opentune.playback.nativeout.UsbDirect.Status.NeedsPermission) {
-                    androidx.compose.material3.Button(
+                    androidx.compose.material3.TextButton(
                         onClick = { com.opentune.playback.nativeout.UsbDirect.requestPermission() },
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp).settingsLens(),
                     ) { Text("Allow USB access") }
                 }
                 Text(
@@ -3130,7 +3131,7 @@ private fun BitPerfectSheet(mode: com.opentune.data.settings.BitPerfectOutput, o
 /** A card's own action, as plain centred text across the row: Sign out, Disconnect. */
 @Composable
 private fun CentredAction(label: String, danger: Boolean = false, onClick: () -> Unit) {
-    Box(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 18.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxWidth().settingsLens().clickable(onClick = onClick).padding(vertical = 18.dp), contentAlignment = Alignment.Center) {
         Text(label, style = MaterialTheme.typography.titleMedium, color = if (danger) MaterialTheme.colorScheme.error else Color.Unspecified)
     }
 }

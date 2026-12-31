@@ -163,7 +163,7 @@ fun SearchScreen(
     // where typing carries on. Typing itself never rewrites it.
     var fieldValue by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(query, androidx.compose.ui.text.TextRange(query.length))) }
     androidx.compose.runtime.LaunchedEffect(query) {
-        if (fieldValue.text != query) {
+        if (query == vm.query.value && fieldValue.text != query) {
             fieldValue = androidx.compose.ui.text.input.TextFieldValue(query, androidx.compose.ui.text.TextRange(query.length))
         }
     }

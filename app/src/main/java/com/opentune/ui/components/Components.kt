@@ -121,6 +121,7 @@ fun Artwork(
     contentScale: ContentScale = ContentScale.Crop,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
 ) {
+    var source by remember(url) { mutableStateOf(url) }
     var loaded by remember(url) { mutableStateOf(false) }
     Box(
         modifier.clip(shape).background(containerColor),
@@ -137,12 +138,15 @@ fun Artwork(
         }
         if (url != null) {
             AsyncImage(
-                model = url,
+                model = source,
                 contentDescription = null,
                 contentScale = contentScale,
                 modifier = Modifier.matchParentSize().then(imageModifier),
                 onState = {
                     loaded = it is AsyncImagePainter.State.Success
+                    if (it is AsyncImagePainter.State.Error && source == url) {
+                        source = url.artworkAt(com.opentune.data.model.ROW_ART_PX)
+                    }
                     onLoaded?.invoke(loaded)
                 },
             )

@@ -6,15 +6,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SupportTest {
-    @Test fun trialEndsAfterExactlyTwoDays() {
-        val premium = com.opentune.ui.settings.Premium
-        val start = 1900000000000L
-        val end = start + 172800000L
-        assertFalse(premium.trialValid(end, start - 1))
-        assertTrue(premium.trialValid(end, start))
-        assertTrue(premium.trialValid(end, end - 1))
-        assertFalse(premium.trialValid(end, end))
-        assertFalse(premium.trialValid(0L, start))
+    @Test fun donationAmounts() {
+        assertTrue(com.opentune.ui.settings.donationAmount("25.5") == "25.50")
+        listOf("0", "-1", "3.001", "2e5", "").forEach { assertTrue(com.opentune.ui.settings.donationAmount(it) == null) }
     }
 
     private fun days(value: Long) = java.util.concurrent.TimeUnit.DAYS.toMillis(value)

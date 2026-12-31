@@ -63,7 +63,8 @@ fun GroupLabel(text: String, modifier: Modifier = Modifier) {
     if (posterLayout()) {
         // The Poster layout's: a hairline across, the name in spaced capitals under it.
         Column(modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 30.dp, bottom = 8.dp)) {
-            HorizontalDivider(Modifier.padding(bottom = 14.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f))
+            if (LocalSettingsGlass.current) return
+    HorizontalDivider(Modifier.padding(bottom = 14.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f))
             PosterCaps(com.opentune.ui.theme.tr(text), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Start)
         }
@@ -81,6 +82,10 @@ fun GroupLabel(text: String, modifier: Modifier = Modifier) {
 /** A rounded card holding rows, with hairline dividers between them. */
 @Composable
 fun GroupCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    if (LocalSettingsGlass.current) {
+        Column(modifier.fillMaxWidth().padding(horizontal = 14.dp), content = content)
+        return
+    }
     // The Poster layout lists its rows straight on the page, with hairlines between, no card.
     if (posterLayout()) {
         Column(modifier.fillMaxWidth().padding(horizontal = 8.dp), content = content)
@@ -148,6 +153,8 @@ fun SettingRow(
     Column(
         modifier
             .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .settingsLens()
             .then(if (onClick != null && enabled) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
@@ -372,7 +379,7 @@ fun <T> PillSegmented(options: List<T>, selected: T, label: (T) -> String, onSel
         val expressive = com.opentune.ui.theme.expressiveLook()
         val inner = if (poster || expressive) RoundedCornerShape(percent = 50) else AppShapes.small
         Box(Modifier.fillMaxWidth().height(height)
-            .then(if (poster) Modifier.posterGlass(RoundedCornerShape(percent = 50))
+            .then(if (LocalSettingsGlass.current) Modifier.settingsLens() else if (poster) Modifier.posterGlass(RoundedCornerShape(percent = 50))
             else Modifier.clip(if (expressive) RoundedCornerShape(percent = 50) else AppShapes.medium).background(c.surfaceContainerHighest.copy(alpha = 0.7f)))
             .padding(5.dp)) {
             val index = options.indexOf(selected).coerceAtLeast(0)
