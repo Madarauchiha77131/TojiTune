@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/icon.png" alt="TojiTune logo" width="160">
+  <img src="app/src/main/res/drawable-nodpi/toji_turntable.png" alt="TojiTune logo" width="160">
 </p>
 
 <h1 align="center">TojiTune</h1>
