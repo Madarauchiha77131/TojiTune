@@ -47,7 +47,7 @@
 ## Screenshots
 
 <p align="center">
-  <img src="docs/cards/01-taste.webp" width="220" alt="Starts with your taste">
+  <img src="docs/cards/01-taste-v2.webp" width="220" alt="Starts with your taste">
   <img src="docs/cards/02-mood.webp" width="220" alt="Made for your mood">
   <img src="docs/cards/03-lyrics.webp" width="220" alt="Every word, in time">
 </p>
