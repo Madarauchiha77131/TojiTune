@@ -75,7 +75,9 @@ Join our [Telegram channel](https://t.me/+2Fxg6o4jEKAxOGQ1).
 
 ## Credits
 
-TojiTune is a modified GPL-3.0 build of [OpenTune](https://github.com/justshivv/Opentune) (also branded NepTune) by justshivv, aerluc and contributors. Original developer credit is kept. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).
+Created by [Madara Uchiha](https://github.com/Madarauchiha77131), creator of TojiTune.
+
+See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Disclaimer & Legal Notice
 
