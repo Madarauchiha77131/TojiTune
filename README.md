@@ -1,40 +1,65 @@
-# TojiTune
-TojiTune - free music app with premium UI styles
+<h1 align="center">TojiTune</h1>
 
-## Android fork
+<h3 align="center">All of YouTube Music. None of the noise.</h3>
 
-TojiTune is a modified GPL-3.0 build of OpenTune (also branded NepTune) by justshivv, aerluc and contributors, based on commit `4581f26a3384bae86831881eda6f8548d63d0dc9`. Changes made 2026-12-31 include the Android identity, icons, community links, update source, support flow, premium controls and optional payment service. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).
+<p align="center">
+  TojiTune is a free, open-source music player. No ads. Music is free for everyone.
+</p>
 
-[Releases](https://github.com/Madarauchiha77131/TojiTune/releases) · [Telegram](https://t.me/+2Fxg6o4jEKAxOGQ1)
+<p align="center">
+  <a href="https://github.com/Madarauchiha77131/TojiTune/releases/latest"><img src="https://img.shields.io/github/v/release/Madarauchiha77131/TojiTune?label=latest%20release&color=8a7cff" alt="Latest release"></a>
+  <a href="https://github.com/Madarauchiha77131/TojiTune/releases"><img src="https://img.shields.io/github/downloads/Madarauchiha77131/TojiTune/total?label=downloads&color=8a7cff" alt="Downloads"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL-3.0"></a>
+  <img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin and Jetpack Compose">
+</p>
 
-Music remains free. The optional ₹50 lifetime purchase changes the main portrait player's transport controls and unlocks three icons in Settings. The original player is the default. UPI donations are separate. The server only handles premium purchases.
+<p align="center">
+  <a href="https://github.com/Madarauchiha77131/TojiTune/releases"><b>Download</b></a>
+  &nbsp;·&nbsp;
+  <a href="docs/features.md">Features</a>
+  &nbsp;·&nbsp;
+  <a href="https://t.me/+2Fxg6o4jEKAxOGQ1">Telegram</a>
+</p>
 
-## Build and release
+<h2 align="center">Screenshots</h2>
 
-Use JDK 21, Android platform 37, build tools 36.0.0 and 35.0.0, NDK 27.2.12479018 and CMake 3.22.1. Run `./gradlew -I gradle/android37.gradle :app:assembleDebug -PuniversalOnly=true` for a development APK. Debug builds omit the optional Telegram music-source library unless built separately. The channel invite opens independently.
+<p align="center">
+  <img src="docs/cards/01-taste.webp" alt="Starts with your taste" width="32%">
+  <img src="docs/cards/02-mood.webp" alt="Made for your mood" width="32%">
+  <img src="docs/cards/03-color.webp" alt="Color from every cover" width="32%">
+<br>
+  <img src="docs/cards/04-lyrics.webp" alt="Every word, in time" width="32%">
+  <img src="docs/cards/05-radio.webp" alt="Radio from everywhere" width="32%">
+  <img src="docs/cards/06-together.webp" alt="Same song, same second" width="32%">
+</p>
 
-For distribution, configure the GitHub Actions secrets `OPENTUNE_KEYSTORE_BASE64`, `OPENTUNE_KEYSTORE_PASSWORD`, `OPENTUNE_KEY_ALIAS` and `OPENTUNE_KEY_PASSWORD` with a dedicated TojiTune release keystore. Keep a secure backup for all future updates. Set repository variable `TOJI_CERT_SHA256` to its lowercase 64-character certificate fingerprint without colons. Optionally set `TOJI_UPI` to override the donation address and `TOJI_SERVER` to the verified HTTPS service origin. Never put mailbox credentials or private signing keys in the repository.
+## Features
 
-Dispatch the **Release** workflow on main. It builds TDLib, signs phone APKs, checks the certificate and version, and publishes APKs and SHA256SUMS.txt alongside GitHub's corresponding source archive. Bump versionCode and versionName together for subsequent releases. Unrelated upstream workflows are retained with a .disabled suffix. Web pairing and GitHub Pages links require a separate Pages deployment.
+- Free music for all users, no ads
+- Background playback, offline downloads and synced lyrics
+- Crossfade, Automix, 15-band EQ and word-by-word lyrics
+- Premium (₹50 lifetime): five extra player UI styles — Glassmorphism, Claymorphism, Neubrutalism, Retro OS and Spatial UI — plus premium icons
+- UPI donation support
 
-## Premium server
+## Download & install
 
-See [payment setup](payments/README.md). Without a configured server the app does not initiate premium payments. A configured UPI donation is independent of premium access.
+Download the APK from the [Releases](https://github.com/Madarauchiha77131/TojiTune/releases) of this repository. Android 8.0+; `arm64-v8a` fits most phones, `universal` runs on anything. Updates come from this repository.
 
-## Upstream notices
+## Community
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/icons/gavel-dark.svg"><img src="docs/icons/gavel-light.svg" width="38" height="38" align="absmiddle" alt=""></picture> Disclaimer & Legal Notice
+Join our [Telegram channel](https://t.me/+2Fxg6o4jEKAxOGQ1).
 
-NepTune is built by an independent community of contributors. It is not a Google or YouTube product, and it is not endorsed by or affiliated with Google LLC, YouTube or YouTube Music.
+## Credits
 
-- **Everything streams from its source.** NepTune keeps no music library of its own — nothing is hosted or stored by the project. Tracks play directly from their original sources, or from files you keep on your own device.
-- **Your account, your responsibility.** Using third-party services through NepTune must follow those services' terms and the copyright law where you live.
-- **Features can change.** Third-party platforms change over time, and no feature that depends on one is guaranteed to work forever.
-- **Free as in freedom.** NepTune is GPLv3 software: anyone may study, modify and share it, as long as shared copies stay under the same license and come with their source.
+TojiTune is a modified GPL-3.0 build of [OpenTune](https://github.com/justshivv/Opentune) (also branded NepTune) by justshivv, aerluc and contributors. Original developer credit is kept. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/icons/license-dark.svg"><img src="docs/icons/license-light.svg" width="38" height="38" align="absmiddle" alt=""></picture> License
+## Disclaimer & Legal Notice
 
-NepTune is licensed under the **GNU General Public License v3.0 (GPLv3)**. See the [LICENSE](LICENSE) file for details.
+TojiTune is built by an independent community of contributors. It is not a Google or YouTube product, and it is not endorsed by or affiliated with Google LLC, YouTube or YouTube Music. Everything streams from its source; no music is hosted or stored by this project.
+
+## License
+
+Licensed under the **GNU General Public License v3.0 (GPLv3)**. See the [LICENSE](LICENSE) file for details.
 
 <p align="center">
   <img src="docs/wave-loop.webp" alt="" width="100%">
